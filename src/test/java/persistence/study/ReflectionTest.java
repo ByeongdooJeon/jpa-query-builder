@@ -2,9 +2,7 @@ package persistence.study;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,8 +15,7 @@ public class ReflectionTest {
 
   @Test
   @DisplayName("Car 객체 정보 가져오기")
-  void showClass()
-      throws NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException {
+  void showClass() {
     Class<Car> carClass = Car.class;
     logger.debug(carClass.getName());
 
@@ -75,7 +72,8 @@ public class ReflectionTest {
 
     // 여기에 코드 작성
     for (Method method : carClass.getDeclaredMethods()) {
-      var hasPrintViewAnnotation = Arrays.stream(method.getDeclaredAnnotations()).anyMatch(it -> it.annotationType().equals(PrintView.class));
+      var hasPrintViewAnnotation = Arrays.stream(method.getDeclaredAnnotations())
+          .anyMatch(it -> it.annotationType().equals(PrintView.class));
       if (hasPrintViewAnnotation) {
         method.invoke(carClass.getDeclaredConstructor().newInstance());
       }
@@ -88,8 +86,9 @@ public class ReflectionTest {
     Class<Car> carClass = Car.class;
 
     // 여기에 코드 작성
+    // Java Reflection API를 활용하여 Car 클래스의 private 필드(name, price)에 값을 할당한다.
     var carInstance = carClass.getDeclaredConstructor().newInstance();
-    for (Field field : carClass.getFields()) {
+    for (Field field : carClass.getDeclaredFields()) {
       if (field.getName().equals("name")) {
         field.setAccessible(true);
         field.set(carInstance, "car");
@@ -100,8 +99,8 @@ public class ReflectionTest {
       }
     }
 
-    logger.debug("name: {}", carInstance.getName());
-    logger.debug("price: {}", carInstance.getPrice());
+    logger.debug(carInstance.testGetName());
+    logger.debug(carInstance.testGetPrice());
   }
 
   @Test
@@ -110,9 +109,18 @@ public class ReflectionTest {
     Class<Car> carClass = Car.class;
 
     // 여기에 코드 작성
-    // FIXME
+    // Car 클래스의 Car(String name, int price) 생성자를 Reflection으로 찾아서 인스턴스를 생성한다.
+    for (Constructor<?> constructor : carClass.getConstructors()) {
+      var paramTypes = constructor.getParameterTypes();
+      if (paramTypes.length == 2
+          && paramTypes[0].getTypeName().equals(String.class.getTypeName())
+          && paramTypes[1].getTypeName().equals("int")) {
+        Car carInstance = (Car) constructor.newInstance("car", 100);
+        logger.debug(carInstance.testGetName());
+        logger.debug(carInstance.testGetPrice());
+      }
+    }
   }
-
 
   private void printEmptyLine() {
     logger.debug("");
